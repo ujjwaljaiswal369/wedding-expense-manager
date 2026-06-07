@@ -9,6 +9,7 @@ import { ReportsScreen } from '@/components/reports-screen';
 import SettingsScreen from '@/components/settings-screen';
 import { Home, Receipt, BarChart3, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import InstallPrompt from '@/components/install-prompt';
 
 const NAV_ITEMS: { screen: AppScreen; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { screen: 'dashboard', label: 'Home', icon: Home },
@@ -90,6 +91,9 @@ export default function AppShell() {
           })}
         </div>
       </nav>
+
+      {/* Install Prompt for Android */}
+      <InstallPrompt />
     </div>
   );
 }
