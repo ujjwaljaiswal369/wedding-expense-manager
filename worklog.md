@@ -297,3 +297,28 @@ Stage Summary:
 - Dev server stability: using nohup+disown to keep process alive
 - App fully functional with all features working
 - Lint passes clean
+
+---
+Task ID: 1
+Agent: main
+Task: Add mic/voice-to-text in title dialog box + make amount dialog bigger and higher
+
+Work Log:
+- Read app-shell.tsx, home-screen.tsx, voice-input.tsx, dialog.tsx to understand current structure
+- VoiceInput component already existed and was used in the expense dialog's Title field
+- Added VoiceInput to home screen: Wedding Name, Your Name (Create tab), Your Name (Join tab)
+- Modified Add Expense dialog in app-shell.tsx:
+  - Increased dialog width from sm:max-w-md to sm:max-w-lg
+  - Positioned dialog higher using !top-[12%] !translate-y-0
+  - Increased amount input from h-16 text-3xl to h-24 !text-5xl (96px height, 48px font)
+  - Increased ₹ symbol from text-2xl to text-4xl (36px)
+  - Increased all other form fields to h-12 !text-base (48px height, 16px font)
+  - Increased button sizes to h-12 px-6 with text-base font-semibold
+  - Used !important prefix (!) on text classes to override base Input component's md:text-sm
+
+Stage Summary:
+- Mic/voice-to-text now available on home screen Wedding Name, Your Name inputs
+- Add Expense dialog is bigger, positioned in upper portion of screen
+- Amount input is very large (96px height, 48px font) with large ₹ symbol (36px)
+- All form fields consistently sized at 48px height with 16px text
+- Browser verification confirmed: all font sizes correct, dialog positioned at 12% from top

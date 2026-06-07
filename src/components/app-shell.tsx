@@ -225,7 +225,7 @@ export default function AppShell() {
 
       {/* Quick Add Expense Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg !top-[12%] !translate-y-0 max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Plus className="h-5 w-5 text-rose-500" />
@@ -236,11 +236,11 @@ export default function AppShell() {
             {/* Amount — Prominent & at the top */}
             <div className="space-y-2">
               <Label htmlFor="nav-amount" className="text-sm font-semibold flex items-center gap-1.5">
-                <IndianRupee className="h-4 w-4 text-rose-500" />
+                <IndianRupee className="h-5 w-5 text-rose-500" />
                 Amount
               </Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-rose-500">₹</span>
+                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-4xl font-bold text-rose-500">₹</span>
                 <Input
                   id="nav-amount"
                   type="number"
@@ -249,7 +249,7 @@ export default function AppShell() {
                   placeholder="0"
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
-                  className="h-16 text-3xl font-bold text-center pl-10 pr-4 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
+                  className="h-24 !text-5xl font-bold text-center pl-14 pr-6 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-2xl bg-rose-50/50 dark:bg-rose-950/10"
                 />
               </div>
             </div>
@@ -262,13 +262,13 @@ export default function AppShell() {
                 placeholder="e.g. Wedding cake"
                 value={formTitle}
                 onChange={setFormTitle}
-                className="h-11"
+                className="h-12 !text-base"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Category</Label>
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold">Category</Label>
               <Select value={formCategory} onValueChange={(v) => setFormCategory(v as ExpenseCategory)}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full h-12 text-base">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -284,38 +284,41 @@ export default function AppShell() {
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="nav-paidby" className="text-xs">Paid By</Label>
+              <div className="space-y-2">
+                <Label htmlFor="nav-paidby" className="text-sm font-semibold">Paid By</Label>
                 <Input
                   id="nav-paidby"
                   placeholder="Your name"
                   value={formPaidBy}
                   onChange={(e) => setFormPaidBy(e.target.value)}
+                  className="h-12 !text-base"
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="nav-date" className="text-xs">Date</Label>
+              <div className="space-y-2">
+                <Label htmlFor="nav-date" className="text-sm font-semibold">Date</Label>
                 <Input
                   id="nav-date"
                   type="date"
                   value={formDate}
                   onChange={(e) => setFormDate(e.target.value)}
+                  className="h-12 !text-base"
                 />
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-2">
             <Button
               variant="outline"
               onClick={() => setAddDialogOpen(false)}
               disabled={isCreating}
+              className="h-12 px-6"
             >
               Cancel
             </Button>
             <Button
               onClick={handleQuickAdd}
               disabled={isCreating}
-              className="bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700"
+              className="h-12 px-6 bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700 text-base font-semibold shadow-lg shadow-rose-500/30"
             >
               {isCreating ? 'Adding...' : 'Add Expense'}
             </Button>

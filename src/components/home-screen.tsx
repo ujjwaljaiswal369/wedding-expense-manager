@@ -12,6 +12,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import VoiceInput from '@/components/voice-input';
 
 export default function HomeScreen() {
   const { setCurrentWedding, setUserName, setScreen } = useAppStore();
@@ -222,22 +223,22 @@ export default function HomeScreen() {
                 <form onSubmit={handleCreateWedding} className="space-y-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="wedding-name" className="text-xs">Wedding Name</Label>
-                    <Input
+                    <VoiceInput
                       id="wedding-name"
                       placeholder="e.g. Rahul & Priya Wedding"
                       value={createName}
-                      onChange={(e) => setCreateName(e.target.value)}
+                      onChange={setCreateName}
                       disabled={isCreating}
                       className="transition-colors focus:border-rose-400 focus:ring-rose-400 h-10"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="create-user-name" className="text-xs">Your Name</Label>
-                    <Input
+                    <VoiceInput
                       id="create-user-name"
                       placeholder="e.g. Rahul"
                       value={createUserName}
-                      onChange={(e) => setCreateUserName(e.target.value)}
+                      onChange={setCreateUserName}
                       disabled={isCreating}
                       className="transition-colors focus:border-rose-400 focus:ring-rose-400 h-10"
                     />
@@ -292,11 +293,11 @@ export default function HomeScreen() {
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="join-user-name" className="text-xs">Your Name</Label>
-                    <Input
+                    <VoiceInput
                       id="join-user-name"
                       placeholder="e.g. Priya"
                       value={joinUserName}
-                      onChange={(e) => setJoinUserName(e.target.value)}
+                      onChange={setJoinUserName}
                       disabled={isJoining}
                       className="transition-colors focus:border-pink-400 focus:ring-pink-400 h-10"
                     />
