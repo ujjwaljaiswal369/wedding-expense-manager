@@ -12,7 +12,7 @@ import {
   type ExpenseCategory,
 } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, Loader2, IndianRupee } from 'lucide-react';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import VoiceInput from '@/components/voice-input';
 
 interface ExpenseFormData {
   title: string;
@@ -230,25 +231,36 @@ export default function ExpenseListScreen() {
   // Expense Form shared component
   const renderExpenseForm = (onSubmit: () => void, isLoading: boolean, submitLabel: string) => (
     <div className="space-y-4">
+      {/* Amount — Prominent & at the top */}
+      <div className="space-y-2">
+        <Label htmlFor="expense-amount" className="text-sm font-semibold flex items-center gap-1.5">
+          <IndianRupee className="h-4 w-4 text-rose-500" />
+          Amount
+        </Label>
+        <div className="relative">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-rose-500">₹</span>
+          <Input
+            id="expense-amount"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            value={formData.amount}
+            onChange={(e) => updateFormField('amount', e.target.value)}
+            className="h-16 text-3xl font-bold text-center pl-10 pr-4 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
+          />
+        </div>
+      </div>
+
+      {/* Title — with Voice Input */}
       <div className="space-y-2">
         <Label htmlFor="expense-title">Title</Label>
-        <Input
+        <VoiceInput
           id="expense-title"
           placeholder="e.g., Wedding cake"
           value={formData.title}
-          onChange={(e) => updateFormField('title', e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="expense-amount">Amount (₹)</Label>
-        <Input
-          id="expense-amount"
-          type="number"
-          min="0"
-          step="0.01"
-          placeholder="0.00"
-          value={formData.amount}
-          onChange={(e) => updateFormField('amount', e.target.value)}
+          onChange={(v) => updateFormField('title', v)}
+          className="h-11"
         />
       </div>
       <div className="space-y-2">

@@ -8,7 +8,7 @@ import DashboardScreen from '@/components/dashboard-screen';
 import ExpenseListScreen from '@/components/expense-list-screen';
 import { ReportsScreen } from '@/components/reports-screen';
 import SettingsScreen from '@/components/settings-screen';
-import { Home, Receipt, BarChart3, Settings, Plus } from 'lucide-react';
+import { Home, Receipt, BarChart3, Settings, Plus, IndianRupee } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import InstallPrompt from '@/components/install-prompt';
 import * as api from '@/lib/api';
@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import { CATEGORIES } from '@/lib/types';
 import type { ExpenseCategory } from '@/lib/types';
+import VoiceInput from '@/components/voice-input';
 
 const NAV_ITEMS: { screen: AppScreen; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { screen: 'dashboard', label: 'Home', icon: Home },
@@ -231,26 +232,37 @@ export default function AppShell() {
               Add Expense
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 py-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="nav-title" className="text-xs">Title</Label>
-              <Input
+          <div className="space-y-4 py-2">
+            {/* Amount — Prominent & at the top */}
+            <div className="space-y-2">
+              <Label htmlFor="nav-amount" className="text-sm font-semibold flex items-center gap-1.5">
+                <IndianRupee className="h-4 w-4 text-rose-500" />
+                Amount
+              </Label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-rose-500">₹</span>
+                <Input
+                  id="nav-amount"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={formAmount}
+                  onChange={(e) => setFormAmount(e.target.value)}
+                  className="h-16 text-3xl font-bold text-center pl-10 pr-4 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
+                />
+              </div>
+            </div>
+
+            {/* Title — with Voice Input */}
+            <div className="space-y-2">
+              <Label htmlFor="nav-title" className="text-sm font-semibold">Title</Label>
+              <VoiceInput
                 id="nav-title"
                 placeholder="e.g. Wedding cake"
                 value={formTitle}
-                onChange={(e) => setFormTitle(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="nav-amount" className="text-xs">Amount (₹)</Label>
-              <Input
-                id="nav-amount"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="0"
-                value={formAmount}
-                onChange={(e) => setFormAmount(e.target.value)}
+                onChange={setFormTitle}
+                className="h-11"
               />
             </div>
             <div className="space-y-1.5">
