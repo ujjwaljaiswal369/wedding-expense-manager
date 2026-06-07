@@ -2,6 +2,12 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Wedding, Expense, AppScreen } from "./types";
 
+interface AuthUser {
+  id: string;
+  name: string;
+  email: string | null;
+}
+
 interface AppState {
   // Navigation
   currentScreen: AppScreen;
@@ -10,6 +16,12 @@ interface AppState {
   // User
   userName: string;
   setUserName: (name: string) => void;
+
+  // Auth
+  isAuthenticated: boolean;
+  user: AuthUser | null;
+  setAuth: (user: AuthUser | null) => void;
+  logout: () => void;
 
   // Current Wedding
   currentWedding: Wedding | null;
@@ -46,6 +58,23 @@ export const useAppStore = create<AppState>()(
       // User
       userName: "",
       setUserName: (name) => set({ userName: name }),
+
+      // Auth
+      isAuthenticated: false,
+      user: null,
+      setAuth: (user) => set({
+        isAuthenticated: user !== null,
+        user,
+        // Auto-fill userName from auth if available
+        ...(user && !useAppStore.getState().userName ? { userName: user.name } : {}),
+      }),
+      logout: () => set({
+        isAuthenticated: false,
+        user: null,
+        currentWedding: null,
+        expenses: [],
+        pendingChanges: [],
+      }),
 
       // Current Wedding
       currentWedding: null,
@@ -91,6 +120,8 @@ export const useAppStore = create<AppState>()(
         currentScreen: state.currentScreen,
         pendingChanges: state.pendingChanges,
         lastSyncTime: state.lastSyncTime,
+        isAuthenticated: state.isAuthenticated,
+        user: state.user,
       }),
     }
   )

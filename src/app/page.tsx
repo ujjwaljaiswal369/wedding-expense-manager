@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { ErrorBoundary } from '@/components/error-boundary';
 
 // Use dynamic import with ssr: false to completely eliminate hydration mismatches.
 // The app relies on Zustand persist (localStorage) which is unavailable during SSR,
@@ -21,5 +22,9 @@ const AppShell = dynamic(() => import('@/components/app-shell'), {
 });
 
 export default function Home() {
-  return <AppShell />;
+  return (
+    <ErrorBoundary>
+      <AppShell />
+    </ErrorBoundary>
+  );
 }

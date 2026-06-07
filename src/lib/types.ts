@@ -4,6 +4,8 @@ export interface Wedding {
   name: string;
   budget: number;
   createdBy: string;
+  members?: string;
+  userId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

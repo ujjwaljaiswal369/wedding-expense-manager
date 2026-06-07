@@ -2,20 +2,42 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// NOTE: SQLite is used for development/sandbox. Switch to PostgreSQL for production:
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// PostgreSQL offers better concurrency, full-text search, and native array support.
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  name         String
+  passwordHash String?  // Optional - for credential-based auth
+  image        String?  // Optional - avatar/profile image URL
+  weddingIds   String   @default("[]") // JSON-encoded string array of wedding IDs the user has joined
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  weddings Wedding[] // Weddings created by this user
 }
 
 model Wedding {
   id        String    @id @default(cuid())
   code      String    @unique
   name      String
-  budget    Float     @default(0)
-  createdBy String
+  budget    Float     @default(0) // Must be non-negative; enforce in application logic
+  createdBy String    // Name of the person who created the wedding (always required)
+  members   String    @default("[]") // JSON-encoded string array of user IDs who are members
+  userId    String?   // Optional FK to User - null if created without an account
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expenses  Expense[]
+
+  @@index([userId])
 }
 
 model Expense {
@@ -31,4 +53,6 @@ model Expense {
   wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
 
   @@index([weddingId])
+  @@index([weddingId, category])
+  @@index([date])
 }

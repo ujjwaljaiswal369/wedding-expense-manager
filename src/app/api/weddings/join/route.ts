@@ -1,40 +1,33 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { handleApiError, rateLimit, parseRequestBody } from "@/lib/api-middleware";
+import { joinWeddingSchema } from "@/lib/validations";
+import { validateInput } from "@/lib/validations";
+import { logger } from "@/lib/logger";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { code } = body;
+    const limiter = rateLimit(10);
+    const limitResponse = limiter(request);
+    if (limitResponse) return limitResponse;
 
-    if (!code) {
-      return NextResponse.json(
-        { error: "Wedding code is required" },
-        { status: 400 }
-      );
-    }
+    const body = await parseRequestBody(request);
+    const { code } = validateInput(joinWeddingSchema, body);
 
-    // Case-insensitive search by converting to uppercase
     const wedding = await db.wedding.findFirst({
-      where: {
-        code: {
-          equals: code.toUpperCase(),
-        },
-      },
+      where: { code: code.toUpperCase() },
     });
 
     if (!wedding) {
       return NextResponse.json(
-        { error: "Wedding not found with this code" },
+        { error: "Wedding not found with this code", code: "NOT_FOUND" },
         { status: 404 }
       );
     }
 
+    logger.info("User joined wedding", { weddingId: wedding.id, code });
     return NextResponse.json(wedding);
   } catch (error) {
-    console.error("Error joining wedding:", error);
-    return NextResponse.json(
-      { error: "Failed to join wedding" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

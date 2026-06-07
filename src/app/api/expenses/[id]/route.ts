@@ -1,131 +1,82 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { ExpenseCategory } from "@/lib/types";
+import { CATEGORIES } from "@/lib/types";
+import { handleApiError, ApiError, parseRequestBody } from "@/lib/api-middleware";
+import { updateExpenseSchema } from "@/lib/validations";
+import { validateInput } from "@/lib/validations";
+import { logger } from "@/lib/logger";
 
-const VALID_CATEGORIES: ExpenseCategory[] = [
-  "Food",
-  "Decoration",
-  "Venue",
-  "Transport",
-  "Gift",
-  "Other",
-];
+const VALID_CATEGORIES = CATEGORIES.map((c) => c.name);
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-
-    const expense = await db.expense.findUnique({
-      where: { id },
-    });
+    const expense = await db.expense.findUnique({ where: { id } });
 
     if (!expense) {
-      return NextResponse.json(
-        { error: "Expense not found" },
-        { status: 404 }
-      );
+      throw new ApiError("Expense not found", 404, "NOT_FOUND");
     }
 
     return NextResponse.json(expense);
   } catch (error) {
-    console.error("Error fetching expense:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch expense" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
 export async function PUT(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const body = await request.json();
-    const { title, amount, category, date, paidBy } = body;
+    const body = await parseRequestBody(request);
+    const data = validateInput(updateExpenseSchema, body);
 
-    // Check if expense exists
-    const existing = await db.expense.findUnique({
-      where: { id },
-    });
-
+    const existing = await db.expense.findUnique({ where: { id } });
     if (!existing) {
-      return NextResponse.json(
-        { error: "Expense not found" },
-        { status: 404 }
-      );
+      throw new ApiError("Expense not found", 404, "NOT_FOUND");
     }
 
-    // Validate category if provided
-    if (category !== undefined && !VALID_CATEGORIES.includes(category as ExpenseCategory)) {
-      return NextResponse.json(
-        { error: `Invalid category. Must be one of: ${VALID_CATEGORIES.join(", ")}` },
-        { status: 400 }
-      );
-    }
-
-    const updateData: {
-      title?: string;
-      amount?: number;
-      category?: string;
-      date?: string;
-      paidBy?: string;
-    } = {};
-
-    if (title !== undefined) updateData.title = title;
-    if (amount !== undefined) updateData.amount = parseFloat(String(amount));
-    if (category !== undefined) updateData.category = category;
-    if (date !== undefined) updateData.date = date;
-    if (paidBy !== undefined) updateData.paidBy = paidBy;
+    // Build update data, converting amount to number if provided
+    const updateData: Record<string, unknown> = {};
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.amount !== undefined) updateData.amount = data.amount;
+    if (data.category !== undefined) updateData.category = data.category;
+    if (data.date !== undefined) updateData.date = data.date;
+    if (data.paidBy !== undefined) updateData.paidBy = data.paidBy;
 
     const expense = await db.expense.update({
       where: { id },
       data: updateData,
     });
 
+    logger.info("Expense updated", { expenseId: id });
     return NextResponse.json(expense);
   } catch (error) {
-    console.error("Error updating expense:", error);
-    return NextResponse.json(
-      { error: "Failed to update expense" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
 
-    // Check if expense exists
-    const existing = await db.expense.findUnique({
-      where: { id },
-    });
-
+    const existing = await db.expense.findUnique({ where: { id } });
     if (!existing) {
-      return NextResponse.json(
-        { error: "Expense not found" },
-        { status: 404 }
-      );
+      throw new ApiError("Expense not found", 404, "NOT_FOUND");
     }
 
-    await db.expense.delete({
-      where: { id },
-    });
+    await db.expense.delete({ where: { id } });
 
-    return NextResponse.json({ message: "Expense deleted successfully" });
+    logger.info("Expense deleted", { expenseId: id });
+    return new NextResponse(null, { status: 204 });
   } catch (error) {
-    console.error("Error deleting expense:", error);
-    return NextResponse.json(
-      { error: "Failed to delete expense" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

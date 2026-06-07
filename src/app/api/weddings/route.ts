@@ -1,6 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { generateWeddingCode } from "@/lib/types";
+import { handleApiError, ApiError, rateLimit, parseRequestBody } from "@/lib/api-middleware";
+import { createWeddingSchema } from "@/lib/validations";
+import { validateInput } from "@/lib/validations";
+import { logger } from "@/lib/logger";
 
 export async function GET() {
   try {
@@ -9,25 +13,18 @@ export async function GET() {
     });
     return NextResponse.json(weddings);
   } catch (error) {
-    console.error("Error fetching weddings:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch weddings" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { name, createdBy } = body;
+    const limiter = rateLimit(10);
+    const limitResponse = limiter(request);
+    if (limitResponse) return limitResponse;
 
-    if (!name || !createdBy) {
-      return NextResponse.json(
-        { error: "Name and createdBy are required" },
-        { status: 400 }
-      );
-    }
+    const body = await parseRequestBody(request);
+    const { name, createdBy } = validateInput(createWeddingSchema, body);
 
     // Generate a unique code, retrying if there's a collision
     let code = generateWeddingCode();
@@ -46,12 +43,9 @@ export async function POST(request: Request) {
       },
     });
 
+    logger.info("Wedding created", { weddingId: wedding.id, code: wedding.code });
     return NextResponse.json(wedding, { status: 201 });
   } catch (error) {
-    console.error("Error creating wedding:", error);
-    return NextResponse.json(
-      { error: "Failed to create wedding" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

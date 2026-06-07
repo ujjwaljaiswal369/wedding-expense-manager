@@ -1,8 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { handleApiError, ApiError, parseRequestBody } from "@/lib/api-middleware";
+import { updateWeddingSchema } from "@/lib/validations";
+import { validateInput } from "@/lib/validations";
+import { logger } from "@/lib/logger";
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ weddingId: string }> }
 ) {
   try {
@@ -14,58 +18,40 @@ export async function GET(
     });
 
     if (!wedding) {
-      return NextResponse.json(
-        { error: "Wedding not found" },
-        { status: 404 }
-      );
+      throw new ApiError("Wedding not found", 404, "NOT_FOUND");
     }
 
     return NextResponse.json(wedding);
   } catch (error) {
-    console.error("Error fetching wedding:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch wedding" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
 export async function PUT(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ weddingId: string }> }
 ) {
   try {
     const { weddingId } = await params;
-    const body = await request.json();
-    const { name, budget } = body;
+    const body = await parseRequestBody(request);
+    const data = validateInput(updateWeddingSchema, body);
 
-    // Check if wedding exists
     const existing = await db.wedding.findUnique({
       where: { id: weddingId },
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { error: "Wedding not found" },
-        { status: 404 }
-      );
+      throw new ApiError("Wedding not found", 404, "NOT_FOUND");
     }
-
-    const updateData: { name?: string; budget?: number } = {};
-    if (name !== undefined) updateData.name = name;
-    if (budget !== undefined) updateData.budget = budget;
 
     const wedding = await db.wedding.update({
       where: { id: weddingId },
-      data: updateData,
+      data,
     });
 
+    logger.info("Wedding updated", { weddingId });
     return NextResponse.json(wedding);
   } catch (error) {
-    console.error("Error updating wedding:", error);
-    return NextResponse.json(
-      { error: "Failed to update wedding" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
