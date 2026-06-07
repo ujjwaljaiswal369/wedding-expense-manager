@@ -272,3 +272,28 @@ Stage Summary:
 - TypeScript type augmentation for session.user.id and session.user.name
 - All files use @/lib/ path aliases consistently
 - Zero lint errors
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Fix app not showing - diagnose and fix rendering issue
+
+Work Log:
+- Diagnosed that dev server was not running on port 3000 (process had died)
+- Started dev server and found page was stuck on "Loading..." from dynamic() import with ssr:false
+- The dynamic import of AppShell was never resolving on the client side
+- Replaced dynamic() import with useSyncExternalStore pattern for client-side detection
+- This approach is React-recommended for detecting client rendering without setState-in-effect
+- Fixed lint error: react-hooks/set-state-in-effect rule violation
+- Started dev server with nohup+disown for persistent background running
+- Verified app renders correctly with Agent Browser
+- Tested full flow: Home screen → Create Wedding → Dashboard → Add Expense → All tabs
+- All functionality working: wedding creation, expense tracking, navigation, persistent login
+- Currency showing in ₹ (INR), plus button in bottom nav working
+
+Stage Summary:
+- Root cause: dynamic() import with ssr:false was not resolving, leaving page stuck on loading
+- Fix: replaced with useSyncExternalStore() for reliable client-side detection
+- Dev server stability: using nohup+disown to keep process alive
+- App fully functional with all features working
+- Lint passes clean

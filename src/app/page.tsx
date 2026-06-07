@@ -1,15 +1,14 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { useSyncExternalStore } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
+import AppShell from '@/components/app-shell';
 
-// Use dynamic import with ssr: false to completely eliminate hydration mismatches.
-// The app relies on Zustand persist (localStorage) which is unavailable during SSR,
-// causing the server to render default state while the client renders persisted state.
-// By skipping SSR, the component only renders on the client where localStorage is available.
-const AppShell = dynamic(() => import('@/components/app-shell'), {
-  ssr: false,
-  loading: () => (
+// Empty subscribers — we only use useSyncExternalStore to detect client-side rendering.
+const emptySubscribe = () => () => {};
+
+function LoadingScreen() {
+  return (
     <div className="min-h-screen flex flex-col bg-background">
       <main className="flex-1 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -18,10 +17,22 @@ const AppShell = dynamic(() => import('@/components/app-shell'), {
         </div>
       </main>
     </div>
-  ),
-});
+  );
+}
 
 export default function Home() {
+  // useSyncExternalStore is the React-recommended way to detect client-side rendering.
+  // On the server, getSnapshot returns false; on the client, it returns true.
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  if (!mounted) {
+    return <LoadingScreen />;
+  }
+
   return (
     <ErrorBoundary>
       <AppShell />
