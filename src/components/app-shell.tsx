@@ -225,14 +225,14 @@ export default function AppShell() {
 
       {/* Quick Add Expense Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <DialogContent className="sm:max-w-lg !top-[12%] !translate-y-0 max-h-[85vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-sm !top-[15%] !translate-y-0 max-h-[80vh] overflow-y-auto p-5">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Plus className="h-5 w-5 text-rose-500" />
               Add Expense
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-2">
+          <div className="space-y-3 py-1">
             {/* Amount — Prominent & at the top */}
             <div className="space-y-2">
               <Label htmlFor="nav-amount" className="text-sm font-semibold flex items-center gap-1.5">
@@ -240,7 +240,7 @@ export default function AppShell() {
                 Amount
               </Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-rose-500">₹</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base font-bold text-rose-500">₹</span>
                 <Input
                   id="nav-amount"
                   type="number"
@@ -249,7 +249,7 @@ export default function AppShell() {
                   placeholder="0"
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
-                  className="!h-10 !text-base font-bold text-center pl-8 pr-3 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-lg bg-rose-50/50 dark:bg-rose-950/10"
+                  className="!h-11 !text-lg font-bold text-center pl-9 pr-3 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-lg bg-rose-50/50 dark:bg-rose-950/10"
                 />
               </div>
             </div>
@@ -262,13 +262,13 @@ export default function AppShell() {
                 placeholder="e.g. Wedding cake"
                 value={formTitle}
                 onChange={setFormTitle}
-                className="!h-10 !text-base"
+                className="!h-11 !text-base"
               />
             </div>
             <div className="space-y-2">
               <Label className="text-sm font-semibold">Category</Label>
               <Select value={formCategory} onValueChange={(v) => setFormCategory(v as ExpenseCategory)}>
-                <SelectTrigger className="w-full h-10 text-base">
+                <SelectTrigger className="w-full !h-11 text-base">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -291,7 +291,7 @@ export default function AppShell() {
                   placeholder="Your name"
                   value={formPaidBy}
                   onChange={(e) => setFormPaidBy(e.target.value)}
-                  className="!h-10 !text-base"
+                  className="!h-11 !text-base"
                 />
               </div>
               <div className="space-y-2">
@@ -301,7 +301,7 @@ export default function AppShell() {
                   type="date"
                   value={formDate}
                   onChange={(e) => setFormDate(e.target.value)}
-                  className="!h-10 !text-base"
+                  className="!h-11 !text-base"
                 />
               </div>
             </div>
