@@ -249,7 +249,7 @@ export default function AppShell() {
                   placeholder="0"
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
-                  className="h-14 !text-xl font-bold text-center pl-9 pr-4 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
+                  className="h-14 !text-2xl font-bold text-center pl-9 pr-4 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
                 />
               </div>
             </div>
