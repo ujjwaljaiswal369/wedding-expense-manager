@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import {
   Copy,
@@ -100,12 +100,12 @@ export default function DashboardScreen() {
 
   // ─── Handlers ────────────────────────────────────────────────────
 
-  function handleCopyCode() {
+  const handleCopyCode = useCallback(() => {
     if (!currentWedding) return
     navigator.clipboard.writeText(currentWedding.code).then(() => {
       toast.success('Code copied!')
     })
-  }
+  }, [currentWedding])
 
   if (!currentWedding) return null
 

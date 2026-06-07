@@ -33,3 +33,30 @@ Stage Summary:
 - Framer Motion animations throughout
 - Dark/light theme support via next-themes
 - Responsive design with mobile-first approach
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix runtime error (handleCopyCode is not defined) and other issues from user screenshot
+
+Work Log:
+- Analyzed user's screenshot with VLM: identified `handleCopyCode is not defined` runtime error in dashboard-screen.tsx
+- Fixed handleCopyCode: changed from function declaration to useCallback hook for proper hoisting and stability
+- Fixed home screen sliding issue: changed overflow-hidden to overflow-x-hidden, added overscroll-contain and max-w-full
+- Fixed persistent login: added redirect to dashboard when currentWedding exists but currentScreen is 'home'
+- Removed condition `currentScreen === 'home'` from home screen check - now only shows home when !currentWedding
+- Verified rupee (₹) currency already implemented across all screens via formatCurrency using Intl.NumberFormat("en-IN", currency: "INR")
+- Removed sizes prop from Image components that was causing hydration mismatch (server rendered 100vw vs client 112px)
+- Ran lint check - passes clean
+- Verified all screens work with Agent Browser: Home, Dashboard, Expenses, Reports, Settings
+- Tested persistent login: reloading page preserves wedding session and returns to dashboard
+- Tested form creation and expense addition workflows
+- No runtime errors in browser console
+
+Stage Summary:
+- handleCopyCode runtime error fixed with useCallback pattern
+- Home screen sliding fixed with overflow-x-hidden and overscroll-contain
+- Persistent login working: users auto-redirect to dashboard if wedding is stored
+- Currency already using ₹ (INR) across all screens
+- Hydration mismatch resolved
+- App fully functional with no errors

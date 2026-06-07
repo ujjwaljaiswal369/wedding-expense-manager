@@ -61,6 +61,10 @@ export default function AppShell() {
         setIsRevalidating(false);
         return;
       }
+      // If wedding exists but screen is 'home', redirect to dashboard
+      if (currentScreen === 'home') {
+        setScreen('dashboard');
+      }
       try {
         // Verify wedding still exists on server
         await api.getWedding(currentWedding.id);
@@ -115,7 +119,7 @@ export default function AppShell() {
   }, [currentWedding, formTitle, formAmount, formCategory, formPaidBy, formDate, userName, addExpense]);
 
   // If no wedding, show home screen
-  if (!currentWedding || currentScreen === 'home') {
+  if (!currentWedding) {
     return <HomeScreen />;
   }
 

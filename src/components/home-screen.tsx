@@ -88,7 +88,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+    <div className="fixed inset-0 flex flex-col overflow-x-hidden bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
       {/* Decorative background */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-32 -right-32 h-64 w-64 rounded-full bg-rose-200/30 dark:bg-rose-900/10 blur-3xl" />
@@ -97,13 +97,13 @@ export default function HomeScreen() {
       </div>
 
       {/* Scrollable content */}
-      <div className="relative z-10 flex flex-1 flex-col items-center overflow-y-auto">
+      <div className="relative z-10 flex flex-1 flex-col items-center overflow-y-auto overflow-x-hidden overscroll-contain">
         {/* Hero Section with 3D Characters */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="flex w-full flex-col items-center pt-8 pb-4 px-4"
+          className="flex w-full max-w-full flex-col items-center pt-8 pb-4 px-4"
         >
           {/* 3D Characters Row */}
           <div className="relative mb-2 flex items-center justify-center">
