@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState, useCallback } from 'react';
 import { useAppStore } from '@/lib/store';
 import type { AppScreen } from '@/lib/types';
 import HomeScreen from '@/components/home-screen';
@@ -7,9 +8,30 @@ import DashboardScreen from '@/components/dashboard-screen';
 import ExpenseListScreen from '@/components/expense-list-screen';
 import { ReportsScreen } from '@/components/reports-screen';
 import SettingsScreen from '@/components/settings-screen';
-import { Home, Receipt, BarChart3, Settings } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Home, Receipt, BarChart3, Settings, Plus } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import InstallPrompt from '@/components/install-prompt';
+import * as api from '@/lib/api';
+import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select';
+import { CATEGORIES } from '@/lib/types';
+import type { ExpenseCategory } from '@/lib/types';
 
 const NAV_ITEMS: { screen: AppScreen; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { screen: 'dashboard', label: 'Home', icon: Home },
@@ -19,11 +41,94 @@ const NAV_ITEMS: { screen: AppScreen; label: string; icon: React.ComponentType<{
 ];
 
 export default function AppShell() {
-  const { currentScreen, setScreen, currentWedding } = useAppStore();
+  const { currentScreen, setScreen, currentWedding, setCurrentWedding, userName, addExpense, setExpenses, setIsLoading } = useAppStore();
+
+  // Add expense dialog state
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [formTitle, setFormTitle] = useState('');
+  const [formAmount, setFormAmount] = useState('');
+  const [formCategory, setFormCategory] = useState<ExpenseCategory>('Food');
+  const [formPaidBy, setFormPaidBy] = useState('');
+  const [formDate, setFormDate] = useState('');
+
+  // Persist login: re-validate wedding from server on mount
+  const [isRevalidating, setIsRevalidating] = useState(true);
+
+  useEffect(() => {
+    async function revalidate() {
+      if (!currentWedding) {
+        setIsRevalidating(false);
+        return;
+      }
+      try {
+        // Verify wedding still exists on server
+        await api.getWedding(currentWedding.id);
+        // Load fresh expenses
+        const expenses = await api.getExpenses(currentWedding.id);
+        setExpenses(expenses);
+      } catch {
+        // Wedding no longer exists, clear it
+        setCurrentWedding(null);
+        setScreen('home');
+      } finally {
+        setIsRevalidating(false);
+      }
+    }
+    revalidate();
+  }, []);
+
+  // Reset form when dialog opens
+  useEffect(() => {
+    if (addDialogOpen) {
+      setFormTitle('');
+      setFormAmount('');
+      setFormCategory('Food');
+      setFormPaidBy(userName);
+      setFormDate(new Date().toISOString().split('T')[0]);
+    }
+  }, [addDialogOpen, userName]);
+
+  const handleQuickAdd = useCallback(async () => {
+    if (!currentWedding) return;
+    if (!formTitle.trim() || !formAmount || Number(formAmount) <= 0) {
+      toast.error('Please fill in title and amount');
+      return;
+    }
+    setIsCreating(true);
+    try {
+      const expense = await api.createExpense(currentWedding.id, {
+        title: formTitle.trim(),
+        amount: Number(formAmount),
+        category: formCategory,
+        paidBy: formPaidBy.trim() || userName,
+        date: formDate || new Date().toISOString().split('T')[0],
+      });
+      addExpense(expense);
+      toast.success('Expense added!');
+      setAddDialogOpen(false);
+    } catch {
+      toast.error('Failed to add expense');
+    } finally {
+      setIsCreating(false);
+    }
+  }, [currentWedding, formTitle, formAmount, formCategory, formPaidBy, formDate, userName, addExpense]);
 
   // If no wedding, show home screen
   if (!currentWedding || currentScreen === 'home') {
     return <HomeScreen />;
+  }
+
+  // Show loading while revalidating
+  if (isRevalidating) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-rose-500 border-t-transparent" />
+          <p className="text-sm text-muted-foreground">Loading your wedding...</p>
+        </div>
+      </div>
+    );
   }
 
   const renderScreen = () => {
@@ -44,53 +149,158 @@ export default function AppShell() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Main Content */}
-      <main className="flex-1 pb-20">
+      <main className="flex-1 pb-24">
         <AnimatePresence mode="wait">
-          <motion.div
-            key={currentScreen}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-          >
+          <div key={currentScreen}>
             {renderScreen()}
-          </motion.div>
+          </div>
         </AnimatePresence>
       </main>
 
-      {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/80 backdrop-blur-lg supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex max-w-lg items-center justify-around">
-          {NAV_ITEMS.map(({ screen, label, icon: Icon }) => {
+      {/* Bottom Navigation with Center Plus Button */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t">
+        <div className="mx-auto flex max-w-lg items-end justify-around px-2 pb-1 pt-1">
+          {/* Left nav items */}
+          {NAV_ITEMS.slice(0, 2).map(({ screen, label, icon: Icon }) => {
             const isActive = currentScreen === screen;
             return (
               <button
                 key={screen}
                 onClick={() => setScreen(screen)}
-                className={`flex flex-1 flex-col items-center gap-1 py-3 px-2 transition-colors ${
+                className={`flex flex-col items-center gap-0.5 py-1.5 px-3 transition-colors duration-150 ${
                   isActive
                     ? 'text-rose-500 dark:text-rose-400'
-                    : 'text-muted-foreground hover:text-foreground'
+                    : 'text-muted-foreground'
                 }`}
                 aria-label={label}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <div className="relative">
-                  <Icon className="h-5 w-5" />
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-indicator"
-                      className="absolute -bottom-1.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-rose-500 dark:bg-rose-400"
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                </div>
+                <Icon className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{label}</span>
+              </button>
+            );
+          })}
+
+          {/* Center Plus Button */}
+          <button
+            onClick={() => setAddDialogOpen(true)}
+            className="relative -mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-500/40 active:scale-95 transition-transform duration-150"
+            aria-label="Add expense"
+          >
+            <Plus className="h-7 w-7" />
+          </button>
+
+          {/* Right nav items */}
+          {NAV_ITEMS.slice(2).map(({ screen, label, icon: Icon }) => {
+            const isActive = currentScreen === screen;
+            return (
+              <button
+                key={screen}
+                onClick={() => setScreen(screen)}
+                className={`flex flex-col items-center gap-0.5 py-1.5 px-3 transition-colors duration-150 ${
+                  isActive
+                    ? 'text-rose-500 dark:text-rose-400'
+                    : 'text-muted-foreground'
+                }`}
+                aria-label={label}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <Icon className="h-5 w-5" />
                 <span className="text-[10px] font-medium">{label}</span>
               </button>
             );
           })}
         </div>
       </nav>
+
+      {/* Quick Add Expense Dialog */}
+      <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="h-5 w-5 text-rose-500" />
+              Add Expense
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="nav-title" className="text-xs">Title</Label>
+              <Input
+                id="nav-title"
+                placeholder="e.g. Wedding cake"
+                value={formTitle}
+                onChange={(e) => setFormTitle(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="nav-amount" className="text-xs">Amount (₹)</Label>
+              <Input
+                id="nav-amount"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                value={formAmount}
+                onChange={(e) => setFormAmount(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Category</Label>
+              <Select value={formCategory} onValueChange={(v) => setFormCategory(v as ExpenseCategory)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((c) => (
+                    <SelectItem key={c.name} value={c.name}>
+                      <span className="flex items-center gap-2">
+                        <span>{c.emoji}</span>
+                        <span>{c.name}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="nav-paidby" className="text-xs">Paid By</Label>
+                <Input
+                  id="nav-paidby"
+                  placeholder="Your name"
+                  value={formPaidBy}
+                  onChange={(e) => setFormPaidBy(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="nav-date" className="text-xs">Date</Label>
+                <Input
+                  id="nav-date"
+                  type="date"
+                  value={formDate}
+                  onChange={(e) => setFormDate(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setAddDialogOpen(false)}
+              disabled={isCreating}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleQuickAdd}
+              disabled={isCreating}
+              className="bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700"
+            >
+              {isCreating ? 'Adding...' : 'Add Expense'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Install Prompt for Android */}
       <InstallPrompt />

@@ -1,10 +1,9 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useMemo } from 'react'
+import { motion } from 'framer-motion'
 import {
   Copy,
-  Plus,
   Receipt,
   ArrowRight,
   Loader2,
@@ -12,6 +11,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import Image from 'next/image'
 
 import { useAppStore } from '@/lib/store'
 import * as api from '@/lib/api'
@@ -20,25 +20,7 @@ import type { ExpenseCategory } from '@/lib/types'
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@/components/ui/select'
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 
 // ─── Animation Variants ──────────────────────────────────────────
 
@@ -46,13 +28,13 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.08 },
+    transition: { staggerChildren: 0.06 },
   },
 }
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 }
 
 // ─── Component ───────────────────────────────────────────────────
@@ -62,22 +44,11 @@ export default function DashboardScreen() {
     currentWedding,
     expenses,
     setExpenses,
-    addExpense,
     userName,
     setScreen,
     isLoading,
     setIsLoading,
   } = useAppStore()
-
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-
-  // Quick-add form state
-  const [formTitle, setFormTitle] = useState('')
-  const [formAmount, setFormAmount] = useState('')
-  const [formCategory, setFormCategory] = useState<ExpenseCategory>('Food')
-  const [formPaidBy, setFormPaidBy] = useState('')
-  const [formDate, setFormDate] = useState('')
 
   // ─── Data Loading ────────────────────────────────────────────────
 
@@ -98,7 +69,7 @@ export default function DashboardScreen() {
     }
     load()
     return () => { cancelled = true }
-  }, [currentWedding?.id])
+  }, [currentWedding?.id, setExpenses, setIsLoading])
 
   // ─── Derived Data ────────────────────────────────────────────────
 
@@ -136,49 +107,6 @@ export default function DashboardScreen() {
     })
   }
 
-  function resetForm() {
-    setFormTitle('')
-    setFormAmount('')
-    setFormCategory('Food')
-    setFormPaidBy(userName)
-    setFormDate(new Date().toISOString().split('T')[0])
-  }
-
-  async function handleSubmit() {
-    if (!currentWedding) return
-    if (!formTitle.trim() || !formAmount || Number(formAmount) <= 0) {
-      toast.error('Please fill in all required fields')
-      return
-    }
-
-    setSubmitting(true)
-    try {
-      const expense = await api.createExpense(currentWedding.id, {
-        title: formTitle.trim(),
-        amount: Number(formAmount),
-        category: formCategory,
-        paidBy: formPaidBy.trim() || userName,
-        date: formDate || new Date().toISOString().split('T')[0],
-      })
-      addExpense(expense)
-      toast.success('Expense added!')
-      setDialogOpen(false)
-      resetForm()
-    } catch {
-      toast.error('Failed to add expense')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  // ─── Open form defaults ──────────────────────────────────────────
-
-  useEffect(() => {
-    if (dialogOpen) resetForm()
-  }, [dialogOpen])
-
-  // ─── Empty / Loading Guards ──────────────────────────────────────
-
   if (!currentWedding) return null
 
   if (isLoading && expenses.length === 0) {
@@ -193,31 +121,43 @@ export default function DashboardScreen() {
 
   return (
     <motion.div
-      className="mx-auto w-full max-w-2xl space-y-6 px-4 pb-28 pt-6"
+      className="mx-auto w-full max-w-2xl space-y-5 px-4 pb-28 pt-4"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
       {/* ── Header Section ──────────────────────────────────────── */}
       <motion.header variants={itemVariants} className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {currentWedding.name}
-        </h1>
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="font-mono text-sm tracking-wider">
-            {currentWedding.code}
-          </Badge>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={handleCopyCode}
-            aria-label="Copy wedding code"
-          >
-            <Copy className="h-3.5 w-3.5" />
-          </Button>
+        <div className="flex items-center gap-3">
+          <div className="relative h-12 w-12 shrink-0">
+            <Image
+              src="/character-couple.png"
+              alt="Couple"
+              fill
+              className="object-contain"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl truncate">
+              {currentWedding.name}
+            </h1>
+            <div className="flex items-center gap-1.5">
+              <Badge variant="secondary" className="font-mono text-xs tracking-wider">
+                {currentWedding.code}
+              </Badge>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={handleCopyCode}
+                aria-label="Copy wedding code"
+              >
+                <Copy className="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Share this code with family &amp; friends to join
         </p>
       </motion.header>
@@ -225,11 +165,9 @@ export default function DashboardScreen() {
       {/* ── Total Expenses Card ──────────────────────────────────── */}
       <motion.div variants={itemVariants}>
         <Card className="overflow-hidden border-0 shadow-md">
-          <div className="relative bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 p-6 text-white">
-            {/* Decorative circles */}
-            <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10" />
-            <div className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-full bg-white/10" />
-
+          <div className="relative bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 p-5 text-white">
+            <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
+            <div className="pointer-events-none absolute -bottom-4 -left-4 h-16 w-16 rounded-full bg-white/10" />
             <div className="relative space-y-1">
               <div className="flex items-center gap-2 text-white/80">
                 <Wallet className="h-4 w-4" />
@@ -256,12 +194,12 @@ export default function DashboardScreen() {
                 Top Categories
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
               {topCategories.map(({ category, amount }) => {
                 const info = getCategoryInfo(category)
                 const pct = totalAmount > 0 ? Math.round((amount / totalAmount) * 100) : 0
                 return (
-                  <div key={category} className="space-y-1.5">
+                  <div key={category} className="space-y-1">
                     <div className="flex items-center justify-between text-sm">
                       <span className="flex items-center gap-1.5">
                         <span>{info.emoji}</span>
@@ -272,13 +210,13 @@ export default function DashboardScreen() {
                         <span className="text-xs">({pct}%)</span>
                       </span>
                     </div>
-                    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
                       <motion.div
                         className="absolute inset-y-0 left-0 rounded-full"
                         style={{ backgroundColor: info.color }}
                         initial={{ width: 0 }}
                         animate={{ width: `${pct}%` }}
-                        transition={{ duration: 0.6, ease: 'easeOut', delay: 0.15 }}
+                        transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
                       />
                     </div>
                   </div>
@@ -313,17 +251,14 @@ export default function DashboardScreen() {
           </CardHeader>
           <CardContent>
             {expenses.length === 0 ? (
-              <EmptyState onAdd={() => setDialogOpen(true)} />
+              <EmptyState />
             ) : (
-              <ul className="space-y-3">
-                {recentExpenses.map((expense, idx) => {
+              <ul className="space-y-2.5">
+                {recentExpenses.map((expense) => {
                   const info = getCategoryInfo(expense.category)
                   return (
-                    <motion.li
+                    <li
                       key={expense.id}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.25, delay: idx * 0.05 }}
                       className="flex items-center gap-3"
                     >
                       <div
@@ -335,7 +270,7 @@ export default function DashboardScreen() {
                         <p className="truncate text-sm font-medium">{expense.title}</p>
                         <p className="truncate text-xs text-muted-foreground">
                           {expense.paidBy} &middot;{' '}
-                          {new Date(expense.date).toLocaleDateString('en-US', {
+                          {new Date(expense.date).toLocaleDateString('en-IN', {
                             month: 'short',
                             day: 'numeric',
                           })}
@@ -344,7 +279,7 @@ export default function DashboardScreen() {
                       <span className={`shrink-0 text-sm font-semibold ${info.textClass}`}>
                         {formatCurrency(expense.amount)}
                       </span>
-                    </motion.li>
+                    </li>
                   )
                 })}
               </ul>
@@ -352,149 +287,29 @@ export default function DashboardScreen() {
           </CardContent>
         </Card>
       </motion.div>
-
-      {/* ── FAB: Quick Add ──────────────────────────────────────── */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogTrigger asChild>
-          <motion.button
-            className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-500/30 transition-shadow hover:shadow-xl hover:shadow-pink-500/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-            aria-label="Add expense"
-          >
-            <Plus className="h-6 w-6" />
-          </motion.button>
-        </DialogTrigger>
-
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Quick Add Expense</DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            {/* Title */}
-            <div className="space-y-1.5">
-              <Label htmlFor="qa-title">Title</Label>
-              <Input
-                id="qa-title"
-                placeholder="e.g. Wedding cake"
-                value={formTitle}
-                onChange={(e) => setFormTitle(e.target.value)}
-              />
-            </div>
-
-            {/* Amount */}
-            <div className="space-y-1.5">
-              <Label htmlFor="qa-amount">Amount ($)</Label>
-              <Input
-                id="qa-amount"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={formAmount}
-                onChange={(e) => setFormAmount(e.target.value)}
-              />
-            </div>
-
-            {/* Category */}
-            <div className="space-y-1.5">
-              <Label>Category</Label>
-              <Select value={formCategory} onValueChange={(v) => setFormCategory(v as ExpenseCategory)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((c) => (
-                    <SelectItem key={c.name} value={c.name}>
-                      <span className="flex items-center gap-2">
-                        <span>{c.emoji}</span>
-                        <span>{c.name}</span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Paid By */}
-            <div className="space-y-1.5">
-              <Label htmlFor="qa-paidby">Paid By</Label>
-              <Input
-                id="qa-paidby"
-                placeholder="Your name"
-                value={formPaidBy}
-                onChange={(e) => setFormPaidBy(e.target.value)}
-              />
-            </div>
-
-            {/* Date */}
-            <div className="space-y-1.5">
-              <Label htmlFor="qa-date">Date</Label>
-              <Input
-                id="qa-date"
-                type="date"
-                value={formDate}
-                onChange={(e) => setFormDate(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDialogOpen(false)}
-              disabled={submitting}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Adding…
-                </>
-              ) : (
-                'Add Expense'
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </motion.div>
   )
 }
 
 // ─── Empty State ──────────────────────────────────────────────────
 
-function EmptyState({ onAdd }: { onAdd: () => void }) {
+function EmptyState() {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center gap-3 py-8 text-center"
-    >
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-        <Receipt className="h-6 w-6 text-muted-foreground" />
+    <div className="flex flex-col items-center gap-3 py-6 text-center">
+      <div className="relative h-20 w-20">
+        <Image
+          src="/character-couple.png"
+          alt="Couple"
+          fill
+          className="object-contain opacity-60"
+        />
       </div>
       <div className="space-y-1">
         <p className="text-sm font-medium">No expenses yet</p>
         <p className="text-xs text-muted-foreground">
-          Start tracking your wedding expenses
+          Tap the + button below to add your first expense
         </p>
       </div>
-      <Button
-        size="sm"
-        className="gap-1.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700"
-        onClick={onAdd}
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Add First Expense
-      </Button>
-    </motion.div>
+    </div>
   )
 }

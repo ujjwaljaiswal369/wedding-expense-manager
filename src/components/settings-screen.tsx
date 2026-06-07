@@ -6,6 +6,7 @@ import { useTheme } from 'next-themes';
 import { useAppStore } from '@/lib/store';
 import * as api from '@/lib/api';
 import { toast } from 'sonner';
+import Image from 'next/image';
 import {
   Card,
   CardHeader,
@@ -152,19 +153,29 @@ export default function SettingsScreen() {
 
   return (
     <motion.div
-      className="space-y-6 pb-6"
+      className="space-y-6 p-4 pb-8"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      {/* Header */}
-      <motion.div variants={itemVariants}>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Settings
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Manage your profile, wedding info, and preferences
-        </p>
+      {/* Header with 3D character */}
+      <motion.div variants={itemVariants} className="flex items-center gap-3">
+        <div className="relative h-14 w-14 shrink-0">
+          <Image
+            src="/character-couple.png"
+            alt="Settings"
+            fill
+            className="object-contain"
+          />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Settings
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            Manage your profile, wedding &amp; preferences
+          </p>
+        </div>
       </motion.div>
 
       {/* Profile Section */}

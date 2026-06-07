@@ -240,7 +240,7 @@ export default function ExpenseListScreen() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="expense-amount">Amount ($)</Label>
+        <Label htmlFor="expense-amount">Amount (₹)</Label>
         <Input
           id="expense-amount"
           type="number"
@@ -314,10 +314,6 @@ export default function ExpenseListScreen() {
             <p className="text-sm text-muted-foreground">Total</p>
             <p className="text-xl font-bold sm:text-2xl">{formatCurrency(totalAmount)}</p>
           </div>
-          <Button onClick={handleOpenAddDialog} size="sm" className="gap-2">
-            <Plus className="h-4 w-4" />
-            Add Expense
-          </Button>
         </div>
       </div>
 
@@ -426,12 +422,12 @@ export default function ExpenseListScreen() {
               animate={{ opacity: 1 }}
               className="flex flex-col items-center justify-center py-16 text-center"
             >
-              <span className="mb-4 text-5xl">💸</span>
+              <span className="mb-4 text-5xl">🥲</span>
               <p className="text-lg font-medium text-muted-foreground">No expenses found</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {searchQuery || categoryFilter !== 'all'
                   ? 'Try adjusting your search or filters'
-                  : 'Add your first expense to get started'}
+                  : 'Tap the + button to add your first expense'}
               </p>
             </motion.div>
           )}

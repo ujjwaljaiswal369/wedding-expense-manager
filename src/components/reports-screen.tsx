@@ -414,7 +414,7 @@ export function ReportsScreen() {
                     tick={{ fontSize: 12 }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v: number) => `$${v}`}
+                    tickFormatter={(v: number) => `₹${v}`}
                   />
                   <Tooltip content={<BarCustomTooltip />} />
                   <Bar
