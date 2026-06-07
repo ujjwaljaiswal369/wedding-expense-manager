@@ -81,3 +81,27 @@ Stage Summary:
 - React hydration mismatch fully resolved with mounted guard pattern
 - handleCopyCode error was already fixed in previous task
 - App fully functional with zero errors
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Fix React hydration mismatch error (comprehensive fix)
+
+Work Log:
+- Analyzed user screenshot with VLM: identified React Hydration Mismatch error - "Hydration failed because the server rendered HTML didn't match the client"
+- Root cause analysis: Zustand persist middleware loads state from localStorage on client but server renders with defaults (currentWedding: null → HomeScreen on server vs DashboardScreen on client)
+- Additional cause: next-themes ThemeProvider doesn't know user's theme on server, causing dark: class mismatches
+- Applied comprehensive fix:
+  1. page.tsx: Changed to dynamic import with ssr: false for AppShell component - completely bypasses SSR
+  2. home-screen.tsx: Removed redundant mounted guard (no longer needed with ssr: false)
+  3. settings-screen.tsx: Added mounted guard for theme-dependent rendering (Sun/Moon icons, Switch checked state)
+  4. app-shell.tsx: Cleaned up redundant HydrationSkeleton and hydrated guard (not needed with ssr: false)
+- Fixed React hooks rule violation: moved useCallback before conditional return
+- Ran lint - passes clean
+- Browser verification: zero errors, no hydration mismatches, all screens work, persistent login works, expense creation works, page reload preserves state
+
+Stage Summary:
+- Hydration mismatch completely resolved via dynamic import with ssr: false
+- Theme-dependent rendering protected with mounted guard in settings
+- All React hooks rules followed
+- App fully functional with zero errors across all flows

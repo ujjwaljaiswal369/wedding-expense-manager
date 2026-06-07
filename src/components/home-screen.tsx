@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Users, Loader2, Sparkles, ArrowRight } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
@@ -28,10 +28,6 @@ export default function HomeScreen() {
 
   // Active tab state
   const [activeTab, setActiveTab] = useState<'create' | 'join'>('create');
-
-  // Mount guard to prevent hydration mismatch with Framer Motion
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
 
   const handleCreateWedding = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,33 +86,6 @@ export default function HomeScreen() {
       setIsJoining(false);
     }
   };
-
-  // Show a plain skeleton during SSR to prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <div className="fixed inset-0 flex flex-col overflow-x-hidden bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center overflow-y-auto overflow-x-hidden">
-          <div className="flex w-full max-w-full flex-col items-center pt-8 pb-4 px-4">
-            <div className="relative mb-2 flex items-center justify-center">
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28" />
-              <div className="mx-1 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-rose-400 to-pink-500">
-                <Heart className="h-5 w-5 text-white fill-white" />
-              </div>
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-center mt-2">
-              <span className="bg-gradient-to-r from-rose-600 to-pink-600 dark:from-rose-400 dark:to-pink-400 bg-clip-text text-transparent">
-                Wedding Expense Manager
-              </span>
-            </h1>
-            <p className="text-muted-foreground text-sm max-w-xs text-center mt-1">
-              Track &amp; share wedding expenses with family &amp; friends
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-x-hidden bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">

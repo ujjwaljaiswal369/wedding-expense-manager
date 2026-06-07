@@ -120,7 +120,12 @@ export default function AppShell() {
 
   // If no wedding, show home screen
   if (!currentWedding) {
-    return <HomeScreen />;
+    return (
+      <>
+        <HomeScreen />
+        <InstallPrompt />
+      </>
+    );
   }
 
   // Show loading while revalidating

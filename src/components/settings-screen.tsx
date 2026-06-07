@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { useAppStore } from '@/lib/store';
@@ -75,6 +75,10 @@ export default function SettingsScreen() {
   } = useAppStore();
 
   const { theme, setTheme } = useTheme();
+
+  // Prevent hydration mismatch from theme-dependent rendering
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const [nameInput, setNameInput] = useState(userName);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -378,7 +382,7 @@ export default function SettingsScreen() {
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
               <div className="bg-amber-500/10 flex h-8 w-8 items-center justify-center rounded-lg">
-                {theme === 'dark' ? (
+                {mounted && theme === 'dark' ? (
                   <Moon className="h-4 w-4 text-amber-500" />
                 ) : (
                   <Sun className="h-4 w-4 text-amber-500" />
@@ -391,7 +395,7 @@ export default function SettingsScreen() {
           <CardContent>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                {theme === 'dark' ? (
+                {mounted && theme === 'dark' ? (
                   <Moon className="h-5 w-5 text-amber-400" />
                 ) : (
                   <Sun className="h-5 w-5 text-amber-500" />
@@ -399,14 +403,14 @@ export default function SettingsScreen() {
                 <div>
                   <p className="text-sm font-medium">Dark Mode</p>
                   <p className="text-muted-foreground text-xs">
-                    {theme === 'dark'
+                    {mounted && theme === 'dark'
                       ? 'Dark theme is active'
                       : 'Light theme is active'}
                   </p>
                 </div>
               </div>
               <Switch
-                checked={theme === 'dark'}
+                checked={mounted && theme === 'dark'}
                 onCheckedChange={(checked) =>
                   setTheme(checked ? 'dark' : 'light')
                 }
