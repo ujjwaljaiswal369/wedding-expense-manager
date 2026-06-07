@@ -240,7 +240,7 @@ export default function AppShell() {
                 Amount
               </Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-bold text-rose-500">₹</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xl font-bold text-rose-500">₹</span>
                 <Input
                   id="nav-amount"
                   type="number"
@@ -249,7 +249,7 @@ export default function AppShell() {
                   placeholder="0"
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
-                  className="h-20 !text-4xl font-bold text-center pl-12 pr-5 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
+                  className="h-16 !text-2xl font-bold text-center pl-10 pr-4 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl bg-rose-50/50 dark:bg-rose-950/10"
                 />
               </div>
             </div>
