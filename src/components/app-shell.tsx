@@ -225,22 +225,22 @@ export default function AppShell() {
 
       {/* Quick Add Expense Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <DialogContent className="sm:max-w-sm !top-[15%] !translate-y-0 max-h-[80vh] overflow-y-auto p-5">
+        <DialogContent className="sm:max-w-xs !top-[20%] !translate-y-0 max-h-[75vh] overflow-y-auto p-4 gap-3">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Plus className="h-5 w-5 text-rose-500" />
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Plus className="h-4 w-4 text-rose-500" />
               Add Expense
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 py-1">
-            {/* Amount — Prominent & at the top */}
-            <div className="space-y-2">
-              <Label htmlFor="nav-amount" className="text-sm font-semibold flex items-center gap-1.5">
-                <IndianRupee className="h-5 w-5 text-rose-500" />
+          <div className="space-y-2.5">
+            {/* Amount */}
+            <div className="space-y-1">
+              <Label htmlFor="nav-amount" className="text-xs font-semibold flex items-center gap-1">
+                <IndianRupee className="h-3.5 w-3.5 text-rose-500" />
                 Amount
               </Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base font-bold text-rose-500">₹</span>
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-rose-500">₹</span>
                 <Input
                   id="nav-amount"
                   type="number"
@@ -249,32 +249,32 @@ export default function AppShell() {
                   placeholder="0"
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
-                  className="!h-11 !text-lg font-bold text-center pl-9 pr-3 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-lg bg-rose-50/50 dark:bg-rose-950/10"
+                  className="!h-9 !text-base font-bold text-center pl-8 pr-2 border-2 border-rose-200 dark:border-rose-800/50 focus:border-rose-500 focus:ring-rose-500/20 rounded-lg bg-rose-50/50 dark:bg-rose-950/10"
                 />
               </div>
             </div>
 
             {/* Title — with Voice Input */}
-            <div className="space-y-2">
-              <Label htmlFor="nav-title" className="text-sm font-semibold">Title</Label>
+            <div className="space-y-1">
+              <Label htmlFor="nav-title" className="text-xs font-semibold">Title</Label>
               <VoiceInput
                 id="nav-title"
                 placeholder="e.g. Wedding cake"
                 value={formTitle}
                 onChange={setFormTitle}
-                className="!h-11 !text-base"
+                className="!h-9 !text-sm"
               />
             </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-semibold">Category</Label>
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold">Category</Label>
               <Select value={formCategory} onValueChange={(v) => setFormCategory(v as ExpenseCategory)}>
-                <SelectTrigger className="w-full !h-11 text-base">
+                <SelectTrigger className="w-full !h-9 text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {CATEGORIES.map((c) => (
                     <SelectItem key={c.name} value={c.name}>
-                      <span className="flex items-center gap-2">
+                      <span className="flex items-center gap-1.5">
                         <span>{c.emoji}</span>
                         <span>{c.name}</span>
                       </span>
@@ -283,38 +283,40 @@ export default function AppShell() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="nav-paidby" className="text-sm font-semibold">Paid By</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label htmlFor="nav-paidby" className="text-xs font-semibold">Paid By</Label>
                 <Input
                   id="nav-paidby"
-                  placeholder="Your name"
+                  placeholder="Name"
                   value={formPaidBy}
                   onChange={(e) => setFormPaidBy(e.target.value)}
-                  className="!h-11 !text-base"
+                  className="!h-9 !text-sm"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="nav-date" className="text-sm font-semibold">Date</Label>
+              <div className="space-y-1">
+                <Label htmlFor="nav-date" className="text-xs font-semibold">Date</Label>
                 <Input
                   id="nav-date"
                   type="date"
                   value={formDate}
                   onChange={(e) => setFormDate(e.target.value)}
-                  className="!h-11 !text-base"
+                  className="!h-9 !text-sm"
                 />
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               variant="outline"
+              size="sm"
               onClick={() => setAddDialogOpen(false)}
               disabled={isCreating}
             >
               Cancel
             </Button>
             <Button
+              size="sm"
               onClick={handleQuickAdd}
               disabled={isCreating}
               className="bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700 shadow-md shadow-rose-500/20"
